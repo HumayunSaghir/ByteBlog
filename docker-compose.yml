@@ -1,0 +1,28 @@
+# Run ByteBlog with its own MongoDB:  docker compose up -d   ->  http://localhost:8000
+# Set a real token secret first, e.g. in a .env file next to this one:  secret=<long random string>
+services:
+  app:
+    image: ${DOCKERHUB_USER:-humayunsaghir}/byteblog:latest
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      MONGO_URL: mongodb://mongo:27017/byteblog
+      secret: ${secret:-change-this-secret}
+    volumes:
+      - uploads:/app/public/uploads
+      - profile-images:/app/public/profileImages
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  uploads:
+  profile-images:
+  mongo-data:

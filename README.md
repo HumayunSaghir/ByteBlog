@@ -101,6 +101,23 @@ Then open [http://localhost:8000](http://localhost:8000).
 | `secret`    | Yes      | Key used to sign and verify tokens          |
 | `PORT`      | No       | Port the server listens on (default `8000`) |
 
+## Run with Docker
+
+The image is on Docker Hub: [humayunsaghir/byteblog](https://hub.docker.com/r/humayunsaghir/byteblog) (Intel/AMD and ARM).
+
+```bash
+echo "secret=$(openssl rand -hex 32)" > .env   # token signing key
+docker compose up -d                           # ByteBlog + its own MongoDB
+```
+
+Then open http://localhost:8000. Uploaded images and the database are kept in Docker volumes; `docker compose down -v` removes them.
+
+To run only the app against an existing database:
+
+```bash
+docker run -p 8000:8000 -e MONGO_URL="mongodb://<host>:27017/byteblog" -e secret="<long random string>" humayunsaghir/byteblog
+```
+
 ## Routes
 
 | Method | Path                       | Auth | Description                  |

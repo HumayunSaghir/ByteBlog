@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+.env
+.git
+.gitignore
+.vscode
+logs.txt
+public/uploads
+public/profileImages
+screenshots
+README.md
+Dockerfile
+.dockerignore
+docker-compose.yml
