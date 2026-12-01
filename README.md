@@ -4,7 +4,7 @@ A clean, server-rendered blogging platform for developers and curious minds. Cre
 
 **Live demo:** [http://56.228.91.213](http://56.228.91.213), deployed on AWS EC2
 
-![ByteBlog home page](screenshots/home.png)
+![ByteBlog home page](screenshots/home-page.png)
 
 ## Features
 
@@ -36,7 +36,7 @@ Cover image, author, reading time, likes and comments.
 
 Your stories, post count and total views.
 
-![Profile page](screenshots/profile.png)
+![Profile page](screenshots/profile-page.png)
 
 ### Writing a post
 
