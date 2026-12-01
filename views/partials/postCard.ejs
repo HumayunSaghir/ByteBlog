@@ -1,0 +1,29 @@
+<%
+    const cardDate = post.createdAt
+        ? new Date(post.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : '';
+    const cardViews = post.views || 0;
+    const cardNum = String((typeof index === 'number' ? index : 0) + 1).padStart(3, '0');
+    const cardTone = 'tone-' + ((typeof index === 'number' ? index : 0) % 3);
+    const cardSize = (typeof size === 'string') ? size : 'md';
+%>
+<a class="post-card post-card--<%= cardSize %> <%= post.coverImageUrl ? '' : 'post-card--plain ' + cardTone %>" href="/blog/showBlog/<%= post._id %>">
+    <div class="post-card-media">
+        <% if (post.coverImageUrl) { %>
+            <img src="<%= post.coverImageUrl %>" alt="" loading="lazy">
+        <% } else { %>
+            <span class="post-card-glyph" aria-hidden="true"><%= post.title ? post.title.trim().charAt(0).toUpperCase() : 'B' %></span>
+        <% } %>
+        <div class="post-card-top">
+            <% if (cardDate) { %><span class="chip chip-glass"><%= cardDate %></span><% } %>
+            <span class="chip chip-glass"><%= cardViews %> <%= cardViews === 1 ? 'view' : 'views' %></span>
+        </div>
+        <div class="post-card-body">
+            <span class="post-card-num"><%= cardNum %></span>
+            <h3 class="post-card-title"><%= post.title %></h3>
+        </div>
+    </div>
+    <span class="post-card-arrow" aria-hidden="true">
+        <svg class="i" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
+    </span>
+</a>

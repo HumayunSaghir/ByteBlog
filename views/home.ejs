@@ -1,91 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <%- include('./partials/head') %>
-    <title>Home · ByteBlog</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%232F6BFF'/><text x='50%' y='54%' text-anchor='middle' dominant-baseline='middle' font-size='38' fill='white'>B</text></svg>">
-    
-    
+    <title>ByteBlog · Stories from curious minds</title>
 </head>
+<%
+    const arrowSvg = '<svg class="i" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>';
+    const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    const posts = Array.isArray(locals.blog) ? [...locals.blog].reverse() : [];
+    const featured = posts[0];
+    const side = posts.slice(1, 4);
+    const rest = posts.slice(4);
+    const firstName = locals.user && locals.user.name ? locals.user.name.split(' ')[0] : '';
+%>
+<body>
+    <%- include('./partials/nav', { activeNav: 'home' }) %>
 
-<body class="page-home">
+    <main class="container">
 
-    <%- include('./partials/nav') %>
-
-    <div class="bb-container animate-fade-in">
-
-        <!-- HERO -->
-        <section class="hero-section">
-            <h1>
-                <% if (locals.user) { %>
-                    Welcome back, <%= locals.user.name ? locals.user.name.split(' ')[0] : '' %>
-                <% } else { %>
-                    Welcome to ByteBlog
-                <% } %>
-            </h1>
-            <p>Discover ideas, stories, and developer thoughts crafted by the community.</p>
-        </section>
-
-        <!-- POSTS LOGIC -->
-        <section>
-            <% if (!locals.user) { %>
-                <!-- NOT LOGGED IN -->
-                <div class="empty-state">
-                    <h2>Join the Conversation</h2>
-                    <p>You need an account to view and interact with blog posts. It only takes a minute.</p>
-                    <a href="/user/signin" class="btn btn-primary">Sign in to Read</a>
-                </div>
-
-            <% } else if (!locals.blog || locals.blog.length === 0) { %>
-                <!-- LOGGED IN BUT NO POSTS -->
-                <div class="empty-state">
-                    <h2>No posts available yet</h2>
-                    <p>Be the first one to create a post and share your thoughts with the community.</p>
-                    <a href="/blog/addBlog" class="btn btn-primary">Create the first post</a>
-                </div>
-
-            <% } else { %>
-                <!-- POSTS GRID -->
-                <div class="grid-cards">
-                    <% locals.blog.forEach((blog) => { %>
-                        <a class="card blog-card" href="/blog/showBlog/<%= blog._id %>">
-                            <div class="blog-card-img-wrapper">
-                                <% if (blog.coverImageUrl) { %>
-                                    <img src="<%= blog.coverImageUrl %>" loading="lazy" alt="Blog cover">
-                                <% } else { %>
-                                    <div class="blog-card-placeholder">No Image Available</div>
-                                <% } %>
+        <% if (!locals.user) { %>
+            <!-- ── Logged out: landing ── -->
+            <section class="home-hero">
+                <div class="mosaic">
+                    <div class="mosaic-col mosaic-left">
+                        <a class="tile-wrap rise" href="/user/signup">
+                            <div class="tile tone-0">
+                                <span class="post-card-glyph" aria-hidden="true">W</span>
+                                <span class="chip chip-glass tile-chip">For writers</span>
+                                <span class="tile-num">001</span>
+                                <h3 class="tile-title">Write what you know</h3>
                             </div>
-                            
-                            <div class="blog-card-body">
-                                <div class="blog-card-meta">
-                                    <span>
-                                        <%= new Date(blog.createdAt).toLocaleDateString('en-US', {
-                                            month: 'short',
-                                            day: 'numeric',
-                                            year: 'numeric'
-                                        }) %>
-                                    </span>
-                                    <span class="dot"></span>
-                                    <span>👁 <%= blog.views || 0 %> views</span>
-                                </div>
-                                
-                                <div class="blog-card-title">
-                                    <%= blog.title %>
-                                </div>
-                                
-                                <div class="blog-card-footer d-flex justify-content-between align-items-center">
-                                    <span class="btn btn-ghost" style="padding: 6px 12px; margin-left: -12px;">Read Article →</span>
-                                </div>
+                            <span class="post-card-arrow" aria-hidden="true"><%- arrowSvg %></span>
+                        </a>
+                        <a class="tile-wrap rise rise-2" href="/user/signin">
+                            <div class="tile tone-1">
+                                <span class="post-card-glyph" aria-hidden="true">R</span>
+                                <span class="chip chip-glass tile-chip">For readers</span>
+                                <span class="tile-num">002</span>
+                                <h3 class="tile-title">Read what others learn</h3>
+                            </div>
+                            <span class="post-card-arrow" aria-hidden="true"><%- arrowSvg %></span>
+                        </a>
+                    </div>
+
+                    <div class="mosaic-col mosaic-center">
+                        <a class="feature feature--plain rise" href="/user/signup">
+                            <div class="feature-media">
+                                <span class="post-card-glyph" aria-hidden="true">B</span>
+                                <p class="feature-statement">Read.<br>Write.<br><span>Share.</span></p>
+                            </div>
+                            <div class="feature-tab">
+                                <span class="feature-kicker">ByteBlog</span>
+                                <h1 class="feature-title">Stories worth your time</h1>
                             </div>
                         </a>
-                    <% }) %>
+                    </div>
+
+                    <div class="mosaic-col mosaic-right">
+                        <div class="intro rise rise-2">
+                            <span class="intro-eyebrow">Welcome to ByteBlog</span>
+                            <p>A quiet place for developers and curious minds to share ideas, tutorials and stories — and to read what others are learning.</p>
+                            <div class="intro-actions">
+                                <a href="/user/signup" class="btn btn-dark">Join now</a>
+                                <a href="/user/signin" class="btn btn-outline">Sign in</a>
+                            </div>
+                        </div>
+                        <a class="tile-wrap rise rise-3" href="/user/signup">
+                            <div class="tile tone-2">
+                                <span class="post-card-glyph" aria-hidden="true">C</span>
+                                <span class="chip chip-glass tile-chip">Community</span>
+                                <span class="tile-num">003</span>
+                                <h3 class="tile-title">Join the conversation</h3>
+                            </div>
+                            <span class="post-card-arrow" aria-hidden="true"><%- arrowSvg %></span>
+                        </a>
+                    </div>
                 </div>
+            </section>
+
+        <% } else if (posts.length === 0) { %>
+            <!-- ── Logged in, no posts ── -->
+            <section class="section" style="padding-top: 24px;">
+                <div class="empty rise">
+                    <div class="empty-icon"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+                    <h2>No stories yet</h2>
+                    <p>Welcome, <%= firstName %>. Be the first to publish something and set the tone for the community.</p>
+                    <a href="/blog/addBlog" class="btn btn-dark">Write the first post</a>
+                </div>
+            </section>
+
+        <% } else { %>
+            <!-- ── Logged in: magazine layout ── -->
+            <section class="home-hero">
+                <div class="mosaic mosaic--posts">
+                    <div class="mosaic-col mosaic-left">
+                        <% [0, 1].forEach((n) => { %>
+                            <% if (side[n]) { %>
+                                <%- include('./partials/postCard', { post: side[n], index: n + 1, size: 'sm' }) %>
+                            <% } else if (n === 0) { %>
+                                <a class="tile-wrap" href="/blog/addBlog">
+                                    <div class="tile tone-1">
+                                        <span class="post-card-glyph" aria-hidden="true">+</span>
+                                        <span class="chip chip-glass tile-chip">Your turn</span>
+                                        <span class="tile-num">New</span>
+                                        <h3 class="tile-title">Write your next story</h3>
+                                    </div>
+                                    <span class="post-card-arrow" aria-hidden="true"><%- arrowSvg %></span>
+                                </a>
+                            <% } %>
+                        <% }) %>
+                    </div>
+
+                    <div class="mosaic-col mosaic-center">
+                        <a class="feature rise" href="/blog/showBlog/<%= featured._id %>">
+                            <div class="feature-media">
+                                <% if (featured.coverImageUrl) { %>
+                                    <img src="<%= featured.coverImageUrl %>" alt="">
+                                <% } else { %>
+                                    <span class="post-card-glyph" aria-hidden="true"><%= featured.title ? featured.title.trim().charAt(0).toUpperCase() : 'B' %></span>
+                                <% } %>
+                            </div>
+                            <div class="feature-chips">
+                                <span class="chip chip-glass">Latest</span>
+                                <span class="chip chip-glass"><%= fmtDate(featured.createdAt) %></span>
+                            </div>
+                            <div class="feature-tab">
+                                <span class="feature-kicker"><%= featured.views || 0 %> <%= featured.views === 1 ? 'view' : 'views' %> · Read the story</span>
+                                <h1 class="feature-title"><%= featured.title %></h1>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="mosaic-col mosaic-right">
+                        <div class="intro rise rise-2">
+                            <span class="intro-eyebrow">Welcome back, <%= firstName %></span>
+                            <p>Catch up on the latest from the ByteBlog community — ideas, tutorials and stories, newest first.</p>
+                            <div class="intro-actions">
+                                <a href="/blog/addBlog" class="btn btn-dark">Write a post</a>
+                                <a href="/user/profile" class="icon-btn" aria-label="Your profile" title="Your profile">
+                                    <svg class="i" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                        <% if (side[2]) { %>
+                            <%- include('./partials/postCard', { post: side[2], index: 3, size: 'sm' }) %>
+                        <% } %>
+                    </div>
+                </div>
+            </section>
+
+            <% if (rest.length > 0) { %>
+                <section class="section">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title">More stories</h2>
+                            <p class="section-sub"><%= posts.length %> posts published on ByteBlog</p>
+                        </div>
+                    </div>
+                    <div class="post-grid">
+                        <% rest.forEach((post, i) => { %>
+                            <%- include('./partials/postCard', { post: post, index: i + 4, size: 'md' }) %>
+                        <% }) %>
+                    </div>
+                </section>
             <% } %>
-        </section>
+        <% } %>
 
-    </div>
+    </main>
 
+    <%- include('./partials/script') %>
 </body>
 </html>

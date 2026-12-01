@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
     <%- include('./partials/head') %>
-    
     <%
         const blog = locals.data;
 
@@ -12,10 +11,10 @@
             .map(p => p.trim())
             .filter(p => p.length > 0);
 
-        // Enable drop cap for larger articles
+        // Drop cap for longer articles
         const hasDropcap = (blog.body || '').length >= 200;
 
-        // Check if current user has liked this blog
+        // Has the current user liked this blog?
         const isLiked = locals.user && locals.likesData && locals.likesData.likedBy
             ? locals.likesData.likedBy.some(id => id.toString() === locals.user._id.toString())
             : false;
@@ -23,43 +22,57 @@
         const likeCount = locals.likesData && locals.likesData.likedBy
             ? locals.likesData.likedBy.length
             : 0;
+
+        const author = blog.createdBy || {};
+        const authorName = author.fullname || 'Unknown author';
+        const hasAuthorImg = author.profileImageUrl && author.profileImageUrl !== '/images/default.png';
+        const words = (blog.body || '').trim().split(/\s+/).filter(Boolean).length;
+        const readMins = Math.max(1, Math.round(words / 200));
+        const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+        const comments = locals.commentsData || [];
+        const heartPath = 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z';
     %>
-
     <title><%= blog.title %> · ByteBlog</title>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%232F6BFF'/><text x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif' font-weight='800' font-size='38' fill='white'>B</text></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%232F6BFF'/><text x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif' font-weight='800' font-size='38' fill='white'>B</text></svg>">
-
-    
 </head>
-<body class="page-show-blog">
-
+<body>
     <%- include('./partials/nav') %>
 
-    <div class="bb-page">
+    <main class="container article">
 
-        <!-- Back -->
-        <a href="/" class="bb-back">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            Back to all posts
-        </a>
+        <header class="article-head rise">
+            <a href="/" class="back-link">
+                <svg class="i" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                All stories
+            </a>
 
-        <!-- Title -->
-        <h1 class="bb-title"><%= blog.title %></h1>
+            <div class="article-meta">
+                <span class="chip"><%= fmtDate(blog.createdAt) %></span>
+                <span class="chip"><%= readMins %> min read</span>
+                <span class="chip"><%= blog.views || 0 %> <%= blog.views === 1 ? 'view' : 'views' %></span>
+            </div>
 
-        <!-- Cover -->
+            <h1 class="article-title"><%= blog.title %></h1>
+
+            <div class="byline">
+                <% if (hasAuthorImg) { %>
+                    <img class="avatar avatar-md" src="<%= author.profileImageUrl %>" alt="<%= authorName %>">
+                <% } else { %>
+                    <span class="avatar avatar-md avatar-fallback"><%= authorName.charAt(0) %></span>
+                <% } %>
+                <div>
+                    <div class="byline-name"><%= authorName %></div>
+                    <div class="byline-sub">Published <%= blog.createdAt ? new Date(blog.createdAt).toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '' %></div>
+                </div>
+            </div>
+        </header>
+
         <% if (blog.coverImageUrl) { %>
-            <figure class="bb-cover">
+            <figure class="article-cover rise rise-2">
                 <img src="<%= blog.coverImageUrl %>" alt="<%= blog.title %>">
             </figure>
         <% } %>
 
-        <!-- Body -->
-        <article class="bb-body <%= hasDropcap ? 'has-dropcap' : '' %>">
+        <article class="article-body <%= hasDropcap ? 'has-dropcap' : '' %>">
             <% if (paragraphs.length > 0) { %>
                 <% paragraphs.forEach(paragraph => { %>
                     <p><%= paragraph %></p>
@@ -69,141 +82,69 @@
             <% } %>
         </article>
 
-        <!-- Author card -->
-        <div class="bb-author-card">
-            <div class="bb-author-left">
-                <% if (blog.createdBy && blog.createdBy.profileImageUrl) { %>
-                    <img class="bb-author-img" src="<%= blog.createdBy.profileImageUrl %>" alt="<%= blog.createdBy.fullname %>">
+        <div class="article-foot">
+
+            <!-- Likes -->
+            <div class="like-bar">
+                <% if (locals.user) { %>
+                    <a href="/blog/like/<%= blog._id %>" class="like-btn <%= isLiked ? 'liked' : '' %>" aria-pressed="<%= isLiked %>">
+                        <svg class="i" viewBox="0 0 24 24"><path d="<%= heartPath %>"/></svg>
+                        <%= isLiked ? 'Liked' : 'Like' %>
+                    </a>
+                    <span class="like-count"><strong><%= likeCount %></strong> <%= likeCount === 1 ? 'like' : 'likes' %></span>
                 <% } else { %>
-                    <span class="bb-avatar-fallback">
-                        <%= blog.createdBy && blog.createdBy.fullname ? blog.createdBy.fullname.charAt(0) : 'A' %>
-                    </span>
-                <% } %>
-                <div class="bb-author-info">
-                    <span class="bb-author-label">Written by</span>
-                    <h3 class="bb-author-name"><%= blog.createdBy.fullname %></h3>
-                </div>
-            </div>
-            <div class="bb-published">
-                Published on <%= blog.createdAt.toLocaleString() %>
-            </div>
-        </div>
-
-        <!-- Like bar -->
-        <div class="bb-like-bar">
-            <% if (locals.user) { %>
-
-                <a href="/blog/like/<%= blog._id %>"
-                   class="bb-like-btn <%= isLiked ? 'liked' : 'not-liked' %>">
-
-                    <% if (isLiked) { %>
-                        <!-- Filled heart — already liked -->
-                        <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                        </svg>
-                        Liked
-                    <% } else { %>
-                        <!-- Outline heart — not liked -->
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                        </svg>
+                    <span class="like-btn disabled">
+                        <svg class="i" viewBox="0 0 24 24"><path d="<%= heartPath %>"/></svg>
                         Like
-                    <% } %>
-                </a>
+                    </span>
+                    <span class="like-count"><strong><%= likeCount %></strong> <%= likeCount === 1 ? 'like' : 'likes' %></span>
+                    <span class="like-tip"><a href="/user/signin">Sign in</a> to like this post</span>
+                <% } %>
+            </div>
 
-                <span class="bb-like-count">
-                    <strong><%= likeCount %></strong>
-                    <%= likeCount === 1 ? 'like' : 'likes' %>
-                </span>
+            <!-- Comments -->
+            <section class="comments" id="comments">
+                <h2 class="comments-title">
+                    Comments
+                    <span class="count-pill"><%= comments.length %></span>
+                </h2>
 
-            <% } else { %>
-
-                <!-- Guest — show disabled button + sign in prompt -->
-                <span class="bb-like-guest">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                    </svg>
-                    Like
-                </span>
-
-                <span class="bb-like-count">
-                    <strong><%= likeCount %></strong>
-                    <%= likeCount === 1 ? 'like' : 'likes' %>
-                </span>
-
-                <span class="bb-like-guest-tip">
-                    <a href="/user/signin">Sign in</a> to like this post
-                </span>
-
-            <% } %>
-        </div>
-
-        <!-- Comments -->
-        <section class="bb-comments">
-
-            <h2 class="bb-comments-title">
-                Comments
-                <span class="bb-count-pill"><%= locals.commentsData.length %></span>
-            </h2>
-
-            <% if (locals.user !== undefined) { %>
-                <form class="bb-comment-form" action="/blog/addComment/<%= blog._id %>" method="post">
-                    <h4 class="bb-comment-form-head">Add your comment</h4>
-                    <div class="bb-comment-row">
-                        <input
-                            type="text"
-                            name="content"
-                            class="bb-comment-input"
-                            placeholder="Share your thoughts..."
-                            required>
-                        <button type="submit" class="bb-comment-submit">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 2 11 13"></path>
-                                <path d="M22 2 15 22 11 13 2 9 22 2z"></path>
-                            </svg>
-                            Post
-                        </button>
+                <% if (locals.user !== undefined) { %>
+                    <form class="comment-form" action="/blog/addComment/<%= blog._id %>" method="post">
+                        <label for="commentContent" class="sr-only">Your comment</label>
+                        <input type="text" id="commentContent" name="content" class="comment-input" placeholder="Share your thoughts…" required>
+                        <button type="submit" class="btn btn-dark">Post comment</button>
+                    </form>
+                <% } else { %>
+                    <div class="signin-prompt">
+                        <strong>Want to join the conversation?</strong>
+                        <a href="/user/signin" class="text-link">Sign in</a> or <a href="/user/signup" class="text-link">create an account</a> to leave a comment.
                     </div>
-                </form>
-            <% } else { %>
-                <div class="bb-signin-prompt">
-                    <p>Want to join the conversation?</p>
-                    <a href="/user/signin">Sign in</a> or <a href="/user/signup">create an account</a> to leave a comment.
-                </div>
-            <% } %>
+                <% } %>
 
-            <!-- All comments -->
-            <% if (locals.commentsData && locals.commentsData.length > 0) { %>
-                <div class="bb-comment-list">
-                    <% locals.commentsData.forEach(comment => { %>
-                        <div class="bb-comment">
-                            <% if (comment.createdBy && comment.createdBy.profileImageUrl) { %>
-                                <img class="bb-comment-img" src="<%= comment.createdBy.profileImageUrl %>" alt="<%= comment.createdBy.fullname %>">
-                            <% } else { %>
-                                <span class="bb-comment-fallback">
-                                    <%= comment.createdBy && comment.createdBy.fullname ? comment.createdBy.fullname.charAt(0) : 'A' %>
-                                </span>
-                            <% } %>
-                            <div class="bb-comment-content">
-                                <h5 class="bb-comment-author"><%= comment.createdBy.fullname %></h5>
-                                <p class="bb-comment-text"><%= comment.content %></p>
+                <% if (comments.length > 0) { %>
+                    <div class="comment-list">
+                        <% comments.forEach(comment => { %>
+                            <% const c = comment.createdBy || {}; const cName = c.fullname || 'Unknown'; %>
+                            <div class="comment">
+                                <% if (c.profileImageUrl && c.profileImageUrl !== '/images/default.png') { %>
+                                    <img class="avatar avatar-md" src="<%= c.profileImageUrl %>" alt="<%= cName %>">
+                                <% } else { %>
+                                    <span class="avatar avatar-md avatar-fallback"><%= cName.charAt(0) %></span>
+                                <% } %>
+                                <div>
+                                    <div class="comment-author"><%= cName %><span class="comment-time"><%= fmtDate(comment.createdAt) %></span></div>
+                                    <p class="comment-text"><%= comment.content %></p>
+                                </div>
                             </div>
-                        </div>
-                    <% }) %>
-                </div>
-            <% } else { %>
-                <div class="bb-empty">
-                    <div class="bb-empty-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                        </svg>
+                        <% }) %>
                     </div>
-                    <p>No comments yet — be the first to share your thoughts.</p>
-                </div>
-            <% } %>
-
-        </section>
-    </div>
+                <% } else { %>
+                    <p class="comments-empty">No comments yet — be the first to share your thoughts.</p>
+                <% } %>
+            </section>
+        </div>
+    </main>
 
     <%- include('./partials/script') %>
 </body>

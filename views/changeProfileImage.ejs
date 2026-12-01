@@ -2,108 +2,62 @@
 <html lang="en">
 <head>
     <%- include('./partials/head') %>
-    <title>Change Profile Image · ByteBlog</title>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%232F6BFF'/><text x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif' font-weight='800' font-size='38' fill='white'>B</text></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%232F6BFF'/><text x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif' font-weight='800' font-size='38' fill='white'>B</text></svg>">
-
-    
+    <title>Update profile image · ByteBlog</title>
 </head>
-<body class="page-change-profile-image">
+<body>
+    <%- include('./partials/nav', { activeNav: 'profile' }) %>
 
-    <%- include('./partials/nav') %>
+    <main class="container">
+        <div class="form-page">
 
-    <div class="bb-page">
+            <header class="page-head rise">
+                <a href="/user/profile" class="back-link">
+                    <svg class="i" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Back to profile
+                </a>
+                <h1>Update your photo.</h1>
+                <p>Choose a new image to represent you on your posts and comments.</p>
+            </header>
 
-        <!-- Back link -->
-        <a href="/user/profile" class="bb-back">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            Back to profile
-        </a>
+            <div class="panel rise rise-2">
+                <form action="/user/changeProfileImage" method="post" enctype="multipart/form-data">
 
-        <!-- Header strip -->
-        <div class="bb-page-head">
-            <div class="bb-page-head-inner">
-                <div class="bb-page-head-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                        <circle cx="12" cy="13" r="4"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1>Update Profile Image</h1>
-                    <p>Choose a new photo to represent you across ByteBlog.</p>
-                </div>
+                    <label class="upload" id="uploadBox">
+                        <input type="file" name="profileImage" id="profileImage" accept="image/*">
+                        <div class="upload-default">
+                            <span class="upload-icon">
+                                <svg class="i" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                            </span>
+                            <p class="upload-title"><span>Choose a photo</span> or drag it here</p>
+                            <p class="upload-sub">PNG, JPG or WebP · square images work best</p>
+                        </div>
+                        <div class="upload-preview">
+                            <div class="preview-row">
+                                <img id="previewImg" src="" alt="Preview">
+                                <div class="preview-info">
+                                    <div class="preview-label">New photo selected</div>
+                                    <div class="preview-name" id="previewName">image.jpg</div>
+                                </div>
+                                <button type="button" class="preview-remove" id="removeBtn">Remove</button>
+                            </div>
+                        </div>
+                    </label>
+
+                    <ul class="tips">
+                        <li>Your photo is shown as a circle, so keep your face centred.</li>
+                        <li>400×400 pixels or larger looks sharpest.</li>
+                    </ul>
+
+                    <div class="form-actions">
+                        <a href="/user/profile" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-dark">Save photo</button>
+                    </div>
+                </form>
             </div>
         </div>
+    </main>
 
-        <!-- Form card -->
-        <div class="bb-card">
-
-            <form action="/user/changeProfileImage" method="post" enctype="multipart/form-data">
-
-                <!-- Upload zone -->
-                <label class="bb-upload" id="uploadBox">
-                    <input type="file" name="profileImage" id="profileImage" accept="image/*">
-
-                    <div class="bb-upload-default">
-                        <div class="bb-upload-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                                <circle cx="12" cy="13" r="4"/>
-                            </svg>
-                        </div>
-                        <p class="bb-upload-title"><span>Click to upload</span> or drag &amp; drop</p>
-                        <p class="bb-upload-sub">PNG, JPG or WebP — square images work best</p>
-                    </div>
-
-                    <div class="bb-preview">
-                        <div class="bb-preview-inner">
-                            <img id="previewImg" class="bb-preview-img" src="" alt="Preview">
-                            <div class="bb-preview-info">
-                                <div class="bb-preview-label">New photo selected</div>
-                                <div class="bb-preview-name" id="previewName">image.jpg</div>
-                            </div>
-                            <button type="button" class="bb-preview-remove" id="removeBtn">Remove</button>
-                        </div>
-                    </div>
-                </label>
-
-                <!-- Tips -->
-                <div class="bb-tips">
-                    <div class="bb-tip">
-                        <span class="bb-tip-dot"></span>
-                        Use a square image for best results — it will be displayed as a circle.
-                    </div>
-                    <div class="bb-tip">
-                        <span class="bb-tip-dot"></span>
-                        Recommended size: 400×400px or larger.
-                    </div>
-                    <div class="bb-tip">
-                        <span class="bb-tip-dot"></span>
-                        Accepted formats: PNG, JPG, WebP.
-                    </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="bb-actions">
-                    <a href="/user/profile" class="btn btn-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-primary">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                            <circle cx="12" cy="13" r="4"/>
-                        </svg>
-                        Update Profile Image
-                    </button>
-                </div>
-
-            </form>
-        </div>
-    </div>
+    <%- include('./partials/script') %>
 
     <script>
         (function () {
@@ -134,7 +88,5 @@
             });
         })();
     </script>
-
-    <%- include('./partials/script') %>
 </body>
 </html>
